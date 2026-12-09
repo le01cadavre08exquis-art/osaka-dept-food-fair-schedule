@@ -212,6 +212,8 @@ footer h2{font-size:.95rem;margin:0 0 8px}
 footer p,footer li{font-size:.8rem;color:var(--ink-2)}
 footer ul{margin:6px 0;padding-left:18px}
 .hidden{display:none!important}
+#viewList,#viewGantt,#viewCalendar{scroll-margin-top:150px}
+@media (max-width:760px){#viewList,#viewGantt,#viewCalendar{scroll-margin-top:118px}}
 .filter-toggle-bar{display:none}
 @media (max-width:760px){
   /* --- Base --- */
@@ -1028,8 +1030,16 @@ for (var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i].getAttrib
 document.getElementById("viewList").classList.toggle("hidden", v!=="list");
 document.getElementById("viewGantt").classList.toggle("hidden", v!=="gantt");
 document.getElementById("viewCalendar").classList.toggle("hidden", v!=="calendar");
+// タイムライン／カレンダー選択時は「今日の催事」（カード14件の長い一覧）を畳む。
+// 畳まないと切替先が今日の催事の下に隠れ、画面上では何も変わらないように見える。
+var tt=document.getElementById("todayTop"); if(tt) tt.classList.toggle("hidden", v!=="list");
 render();
 if (v==="calendar"){ buildCals(); renderCalCards();}
+// 切替先をその場で画面内へスクロールして、切り替わったことがすぐ分かるようにする
+if (v!=="list"){
+var target=document.getElementById(v==="gantt"?"viewGantt":"viewCalendar");
+if(target){ setTimeout(function(){ target.scrollIntoView({behavior:"smooth", block:"start"}); },60); }
+}
 }
 
 (function init(){
