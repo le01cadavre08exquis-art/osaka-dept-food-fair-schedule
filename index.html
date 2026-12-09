@@ -115,6 +115,13 @@ section.block{padding:30px 0 6px}
 .desc{font-size:.86rem;color:var(--ink-2);margin:0}
 .hl{margin:0;padding:10px 12px;background:var(--bg-soft);border-radius:10px;font-size:.82rem;color:var(--ink-2)}
 .hl b{color:var(--ink)}
+.detail{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.detail-row{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:9px 11px;font-size:.83rem;line-height:1.55;border-bottom:1px solid var(--line)}
+.detail-row:last-child{border-bottom:0}
+.detail-row:nth-child(odd){background:var(--bg-soft)}
+.d-label{font-weight:900;font-size:.74rem;letter-spacing:.04em;color:var(--ink);padding-top:2px;white-space:nowrap}
+.detail-row span:last-child{color:var(--ink-2)}
+.detail-row span:last-child b{color:var(--ink)}
 .card-foot{margin-top:auto;display:flex;gap:8px;align-items:center;padding-top:4px}
 .btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 15px;font-size:.83rem;font-weight:800;text-decoration:none;min-height:38px}
 .btn.primary{background:var(--navy);color:var(--navy-ink)}
@@ -375,7 +382,7 @@ footer ul{margin:6px 0;padding-left:18px}
 <div class="media-head-inner">
 <div class="media-meta"><span><b>● 最新更新</b>　2026年12月9日（水）時点 ・ 大阪 5百貨店の食の催事</span><span id="mediaMetaCounts">本日開催中 –件 ／ 掲載 –件</span></div>
 <nav class="page-nav" aria-label="ページ切替">
-<button type="button" id="navHomeBtn" aria-pressed="true">ニューストップ</button>
+<button type="button" id="navHomeBtn" aria-pressed="true">今日の催事</button>
 <button type="button" id="navGuideBtn" aria-pressed="false">使い方・店舗ガイド</button>
 <span class="nav-sub">梅田 ・ なんば ・ 天王寺／阿倍野</span>
 </nav>
@@ -384,23 +391,6 @@ footer ul{margin:6px 0;padding-left:18px}
 
 <main class="wrap">
 <div id="pageHome">
-
-<!-- NEWS FRONT: ファーストビュー -->
-<section class="news-front" id="newsFront" aria-label="最新ニュース">
-<div class="news-kicker"><span class="live-dot" aria-hidden="true"></span><h2>最新ニュース</h2><span class="updated">Instagram／Threads ほか公式SNSから ・ 毎日 9:00／15:00 収集</span></div>
-<div class="featured-news" id="featuredNews"></div>
-<div class="news-columns">
-<div>
-<h3 class="subhead">催事ニュース一覧</h3>
-<div class="news-list" id="newsList"></div>
-</div>
-<aside aria-label="今日の注目商品・フード">
-<h3 class="subhead">今日の注目商品・フード</h3>
-<p style="margin:6px 0 0;font-size:.82rem;color:var(--ink-2)">開催中の催事から、SNSでも紹介されているアイテムを紐づけて掲載。価格は税込・公式発表時点。</p>
-<div class="spot-grid" id="spotGrid" style="grid-template-columns:1fr;margin-top:10px"></div>
-</aside>
-</div>
-</section>
 
 <div class="controls" id="controls">
 <div class="filter-toggle-bar"><span class="ft-label" id="ftLabel">エリア・表示を切り替えできます</span><button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="controlsInner">絞り込み・検索 <span class="chev" aria-hidden="true">▾</span></button></div>
@@ -428,7 +418,6 @@ footer ul{margin:6px 0;padding-left:18px}
 <button class="pill" data-filter-status="live" aria-pressed="false">開催中</button>
 <button class="pill" data-filter-status="soon" aria-pressed="false">まもなく終了</button>
 <button class="pill" data-filter-status="future" aria-pressed="false">開催予定</button>
-<button class="pill" data-filter-status="fav" aria-pressed="false">★ お気に入り</button>
 <select id="catSelect" aria-label="カテゴリで絞り込み">
 <option value="all">カテゴリ：すべて</option>
 </select>
@@ -439,10 +428,10 @@ footer ul{margin:6px 0;padding-left:18px}
 
 <div class="today-banner" id="todayBanner"></div>
 
-<!-- TODAY: 本日開催のみ -->
-<section class="today-top" id="todayTop" aria-label="本日開催中の催事">
-<div class="sec-head"><h2>本日開催中 — 今日の催事だけ</h2><span class="note" id="todayNote"></span></div>
-<p style="margin:4px 0 0;font-size:.88rem;color:var(--ink-2)"><span id="todayLabel"></span>に開催中の催事だけを表示しています。📌 ピン留めした百貨店の催事が先頭に来ます。全期間は下の「催事一覧」から。</p>
+<!-- TODAY: ファーストビュー — 今日の催事が最初 -->
+<section class="today-top" id="todayTop" aria-label="本日開催中の催事" style="margin-top:14px">
+<div class="news-kicker" style="margin-bottom:4px"><span class="live-dot" aria-hidden="true"></span><h2 style="font-family:'Shippori Mincho',serif;font-size:1.55rem;margin:0;line-height:1.2">今日の催事</h2><span class="note" id="todayNote"></span></div>
+<p style="margin:4px 0 0;font-size:.9rem;color:var(--ink-2)"><span id="todayLabel"></span>に開催中の催事だけを、最初に表示しています。各催事の詳細で <b>注目商品・時限販売・イベント実施時間</b> が分かります。並び順は <b>📌 ピン留め</b> だけ — ピン留めした百貨店の催事が先頭に来ます。</p>
 <div class="grid" id="todayGrid"></div>
 <div class="empty hidden" id="emptyToday"><b>本日開催中の催事はありません</b>開催予定の催事は下の一覧でご確認ください。</div>
 </section>
@@ -485,24 +474,40 @@ footer ul{margin:6px 0;padding-left:18px}
 </section>
 </div>
 
+<!-- NEWS / SPOTLIGHT: 今日の催事の下に配置 -->
+<section class="news-front" id="newsFront" aria-label="注目商品とニュース" style="border-top:1px solid var(--line);margin-top:10px">
+<div class="news-kicker"><h2 style="font-size:1.3rem">注目商品・ニュース</h2><span class="updated">Instagram／Threads ほか公式SNSから ・ 毎日 9:00／15:00 収集 — 詳細は上の各催事カード内にも表示</span></div>
+<div class="featured-news" id="featuredNews"></div>
+<div class="news-columns">
+<div>
+<h3 class="subhead">催事ニュース一覧</h3>
+<div class="news-list" id="newsList"></div>
+</div>
+<aside aria-label="今日の注目商品・フード">
+<h3 class="subhead">今日の注目商品・フード</h3>
+<p style="margin:6px 0 0;font-size:.82rem;color:var(--ink-2)">開催中の催事から、SNSでも紹介されているアイテム。価格は税込・公式発表時点。</p>
+<div class="spot-grid" id="spotGrid" style="grid-template-columns:1fr;margin-top:10px"></div>
+</aside>
+</div>
+</section>
+
 </div><!-- /pageHome -->
 
 <!-- GUIDE PAGE: 使い方を別ページに集約 -->
 <div id="pageGuide" class="hidden">
 <div class="guide-hero">
 <h2>使い方・店舗ガイド</h2>
-<p>このページの見方、絞り込みやピン留めの使い方、タイムラインの切り替え方をまとめました。ニュースや催事一覧は上部の「ニューストップ」から戻れます。</p>
-<button type="button" class="btn primary" id="backToHomeBtn" style="margin-top:12px">← ニューストップへ戻る</button>
+<p>使い方はシンプルです。最初に今日の催事が表示され、詳細で注目商品・時限販売・実施時間が分かります。並び順は 📌 ピン留めだけで変えられます。</p>
+<button type="button" class="btn primary" id="backToHomeBtn" style="margin-top:12px">← 今日の催事へ戻る</button>
 </div>
 
 <section class="block" style="padding-top:18px">
 <div class="sec-head"><h2 style="font-size:1.2rem">基本の使い方</h2></div>
 <ol class="guide-steps">
-<li><span><b class="num">1</b></span><span><b>まずニュースで今日の話題をチェック。</b> トップは最新ニュースが最初に表示されます。気になるトピックのリンクから対象催事の公式ページへ進めます。</span></li>
-<li><span><b class="num">2</b></span><span><b>今日行ける催事は「本日開催中」だけ。</b> その下のセクションは今日開催中の催事だけに絞っています。</span></li>
-<li><span><b class="num">3</b></span><span><b>絞り込み・検索を使う。</b> 上部のコントロールでエリア（梅田／なんば／天王寺・阿倍野）・店舗・状態・カテゴリ、キーワード検索ができます。スマホでは「絞り込み・検索」ボタンで開閉します。</span></li>
-<li><span><b class="num">4</b></span><span><b>表示を切り替える。</b> 「カード／タイムライン／カレンダー」を切り替えられます。タイムラインは週間（7日を大きく）／月間（1ヶ月一覧）の切替と前後移動、「今日へ」ボタンがあります。</span></li>
-<li><span><b class="num">5</b></span><span><b>ピン留めと ★。</b> 📌 ピン留めした百貨店の催事・店舗ガイドが常に上位に来ます。カード右上の ★ はお気に入りの印で、「★ お気に入り」フィルターで絞り込めます。</span></li>
+<li><span><b class="num">1</b></span><span><b>開いたら、まず「今日の催事」。</b> ページの一番最初に、今日開催中の催事だけが並びます。それ以外は見なくて大丈夫です。</span></li>
+<li><span><b class="num">2</b></span><span><b>詳細はカードの中で完結。</b> 各カードの「注目商品」「時限販売」「実施時間」の3行で、目当ての商品、時間限定の販売・試食・実演、イベントの実施時間と閉場時間が分かります。</span></li>
+<li><span><b class="num">3</b></span><span><b>並び順は 📌 ピン留めだけ。</b> よく行く百貨店のカードや店舗ガイドで「📌 ピン留め」を押すと、その百貨店の催事が今日の催事でも一覧でも先頭に来ます。もう一度押すと解除。お気に入り（★）は廃止して、ピン留めに統一しました。</span></li>
+<li><span><b class="num">4</b></span><span><b>絞り込み・表示切替は必要なときだけ。</b> エリア・店舗・検索で絞ったり、タイムライン（週間／月間）・カレンダーに切り替えられます。普段は触らなくてOKです。</span></li>
 </ol>
 <div class="guide-grid">
 <div class="guide-card"><h3>エリアについて</h3><p>対象は駅直結・駅すぐの5店舗、3エリアです。</p><ul><li>梅田：阪急うめだ本店／阪神梅田本店／大丸梅田店</li><li>なんば：高島屋大阪店</li><li>天王寺・阿倍野：あべのハルカス近鉄本店</li></ul></div>
@@ -694,8 +699,43 @@ var NEWS = [
 {src:"Instagram", eventId:"dm-cheese", title:"大丸梅田 — お菓子なパレード2ブランド同時開催", body:"NEW YORK PERFECT CHEESEとジャンディーノが同会場で開催中。食べ比べ投稿が増えています。"}
 ];
 
+var EVENT_DETAILS = {
+"hk-burrata":{spot:"<b>十勝ブッラータ 絹のミルク</b> 100g 980円 ／ プレーン 1,500円・トリュフ 1,900円・ストロベリー 1,800円、絹のミルクトッピング 400円（FRESH CHEESE STUDIO）", timed:"12/13 濵崎龍一シェフの試食イベントあり。名シェフ・料理研究家考案レシピの試食は会期中、会場で実施（時間は売場掲示・公式で確認）", hours:"10:00〜20:00（地下1階ツリーテラス／店舗営業時間に準ずる）"},
+"hk-marche":{spot:"<b>シナノゴールド（2玉）501円</b>、葉とらずりんご ほか旬のりんご", timed:"<b>東印平林農園は12/11（金）〜13（日）の3日間限定</b>出店", hours:"10:00〜20:00（地下2階）"},
+"hk-xmasmarket":{spot:"会場フード・ドリンク、クリスマスのお菓子、ドイツ・ローテンブルクのクリスマスショップ", timed:"催場は12/20まで／祝祭広場は12/25まで。期間で会場が変わります", hours:"10:00〜20:00、<b>催し最終日は17:00終了</b>（9階 催場・祝祭広場）"},
+"hk-aoka":{spot:"<b>aoka 発酵バター香るキャラメルフィナンシェ（5個入）1,955円</b> — 関西初登場。京都・バブカカダブラも同時出店", timed:"週替わり限定 12/9〜15のみ", hours:"10:00〜20:00（地下1階 洋菓子売場）"},
+"hk-healthy":{spot:"体にやさしいヘルシーフード特集（詳細は会期開始後に公式で確認）", timed:"会期限定 12/14〜22", hours:"10:00〜20:00（地下2階 フードイベントプラザ）"},
+"hk-tea":{spot:"クリスマス向け紅茶・冬のティータイム／ギフト向け紅茶", timed:"会期限定 12/16〜22", hours:"10:00〜20:00（地下 食品フロア）"},
+"hk-xmasmenu":{spot:"おうちクリスマス向けメニュー、クリスマスケーキ特設テラス（地下1階）", timed:"<b>3日間限り 12/23〜25</b>", hours:"10:00〜20:00（地下2階／ケーキ引取は混雑予想）"},
+"hk-geishun":{spot:"迎春のごちそう食材、おせち・年越し向け食料品", timed:"年末限定 12/26〜31／1/1・2は休業", hours:"10:00〜20:00（地下2階）"},
+"hk-butter":{spot:"バターバトラーの芳醇バタースイーツ（手土産・年末ギフト向け）", timed:"6日間限定 12/26〜31", hours:"10:00〜20:00（地下1階ツリーテラス）"},
+"hk-kinako":{spot:"きなこスイーツ各種（焙煎の香りとコク）", timed:"会期限定 2027/1/3〜12", hours:"10:00〜20:00（地下1階ツリーテラス）"},
+"hk-oyatsu":{spot:"新年の集まり向けおやつ各種", timed:"会期限定 2027/1/4〜12", hours:"10:00〜20:00（地下2階）"},
+"hs-icecream":{spot:"<b>6県7店舗の冬アイス</b> — YEH ICE CREAM、SINCERITAジェラート、Rintocco×gnome BAKERYコラボ、チーズオリーブオイル／味噌キャラメル等。星付きフレンチの温かいスープも", timed:"<b>6日間限定 12/9〜14</b>／フレーバーは売り切れ次第終了", hours:"10:00〜20:00（1階 食祭テラス）"},
+"hs-matcha":{spot:"<b>約130種の抹茶スイーツ</b>、生絞り抹茶モンブラン、抹茶クレープ、限定 MATCHA DRESS CAKE 4,320円", timed:"<b>TREEE'S KYOTOは12/16〜20のみ</b>出店", hours:"10:00〜20:00（1階 食祭テラス）"},
+"hs-umai":{spot:"年越し向け各地のうまいもん・ごちそう", timed:"年末限定 12/26〜31", hours:"10:00〜20:00、<b>12/31は全館18:00終了予定</b>（1階 食祭テラス）"},
+"hs-yakiimo":{spot:"各地のやきいも、やきいもスイーツ、食祭テラス初「馬力モリモリ福袋」", timed:"会期限定 2027/1/3〜11／品種食べ比べあり", hours:"10:00〜20:00（1階 食祭テラス）"},
+"hs-shokudo":{spot:"話題の社員食堂の味を再現した「食堂めし」", timed:"会期限定 2027/1/13〜18", hours:"10:00〜20:00（1階 食祭テラス）"},
+"dm-gochisou":{spot:"<b>藁焼きかつおたたき 100g 1,350円</b>／鈴廣 特上かまぼこ 260g 2,052円／肉彩り弁当 1折 1,620円", timed:"今週限定 12/9〜15／実演・数量限定は午前中がおすすめ", hours:"10:00〜20:00（地下1階 フードイベント）"},
+"dm-cheese":{spot:"<b>NEW YORK PERFECT CHEESE（12個入）1,944円</b>", timed:"<b>2週間限定 12/9〜23</b>", hours:"10:00〜20:00（地下1階西 お菓子なパレード）"},
+"dm-giandino":{spot:"<b>東京ナッティーショコラサンド（5個入）1,080円</b> ほかジャンドゥーヤ菓子", timed:"1週間限定 12/9〜15", hours:"10:00〜20:00（地下1階西）"},
+"dm-gochimeguri":{spot:"肥後丸乃屋、マルタケ、冷凍ケーキLAB、八百甚、札幌若蔵 ほか各地の味", timed:"会期限定 12/16〜23", hours:"10:00〜20:00（地下1階）"},
+"tk-france":{spot:"<b>ガレット・イベリコ、L'Atelier K KOBE クロワッサンバーガー、Petit Chalet チーズプレート＋ワイン（イートイン）</b>、ラペルーズ再現イートイン — 全33店舗・実演／イートイン10店舗", timed:"星のステンドグラス飾り作り 4,290円・要予約。実演販売は会期中実施", hours:"<b>各日19:00閉場、最終日12/14は17:00閉場</b>（7階 催会場）"},
+"tk-ehime":{spot:"<b>高級養殖鯛「鯛一郎クン」、宇和島風鯛めし（イートイン）</b>、温州みかん・真鯛", timed:"<b>みかんジュース配布は12/9・12・13の午前中のみ</b>（アプリクーポン提示）", hours:"10:00〜20:00（地下1階）"},
+"tk-snows":{spot:"<b>SNOWS 冬季限定スイーツ 全9商品（関西限定3品含む）</b>", timed:"冬季限定 12/9〜2027/1/5／行列時は整理券制の場合あり、売り切れ次第終了", hours:"10:00〜20:00（期間限定ショップ）"},
+"tk-amour":{spot:"国内外パティスリーのショコラ、高島屋オリジナルショコラ", timed:"オンライン先行は12/9 10:00開始", hours:"<b>初日1/20は10:00〜15:00特別ご招待日、一般入場は15:00から</b>／連日20:00まで（7階）"},
+"kt-shikoku":{spot:"<b>宇和島じゃこ天 5枚 1,242円／広島かきめし かきフライ 1,944円</b>、鳴門金時ドーナツ、レモンスイーツ — 注目12品中8品が実演販売", timed:"実演販売は出来たて提供（実施時間は売場掲示）", hours:"10:00〜20:00、<b>最終日12/15は18:30閉場</b>（ウイング館地2階）"},
+"kt-dosanko":{spot:"北海道の銘菓・海産物、年末年始の好適品・お年賀向け品", timed:"好適品承りフェアは12/13まで", hours:"10:00〜20:00（タワー館2階・常設ショップ）"},
+"kt-hokuou":{spot:"北欧グルメの屋台と雑貨", timed:"会期限定 12/16〜22", hours:"<b>初日12/16は正午開場</b>、以降10:00〜20:00（ウイング館9階）"},
+"kt-xmasfood":{spot:"クリスマスオードブル、年末年始ごちそう、クリスマスケーキ（予約中心）", timed:"<b>予約締切：オードブル 12/16／ごちそう・ケーキ 12/18</b>", hours:"10:00〜20:00（地階 あべのフード・シティ ほか）"}
+};
+function detailFor(ev){
+var det=EVENT_DETAILS[ev.id];
+if(det) return det;
+var clean=ev.hl.replace(/<[^>]+>/g,"");
+return {spot:clean, timed:"会期中のみの限定開催（詳細は公式で確認）", hours:STORES[ev.store].hours+"（"+ev.floor+"）"};
+}
 var state = { area:"all", store:"all", status:"all", cat:"all", q:"", view:"list", calDay:null, tlMode:"week", tlOffset:0};
-var favs = {};
 var pinnedStores = {};
 
 function d(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]);}
@@ -715,8 +755,7 @@ var st=STORES[ev.store];
 if (state.area!=="all" && st.area!==state.area) return false;
 if (state.store!=="all" && ev.store!==state.store) return false;
 if (state.cat!=="all" && ev.cat!==state.cat) return false;
-if (state.status==="fav" &&!favs[ev.id]) return false;
-if (state.status!=="all" && state.status!=="fav"){ var so=statusOf(ev); if (state.status==="live" &&!(so.k==="live"||so.k==="soon")) return false; if (state.status==="soon" && so.k!=="soon") return false; if (state.status==="future" && so.k!=="future") return false;}
+if (state.status!=="all"){ var so=statusOf(ev); if (state.status==="live" &&!(so.k==="live"||so.k==="soon")) return false; if (state.status==="soon" && so.k!=="soon") return false; if (state.status==="future" && so.k!=="future") return false;}
 if (state.q){ var hay=(ev.title+" "+ev.cat+" "+ev.desc+" "+st.name+" "+ev.floor).toLowerCase(); if (hay.indexOf(state.q.toLowerCase())<0) return false;}
 return true;
 }
@@ -730,23 +769,22 @@ function cardHTML(ev){
 var st=STORES[ev.store], so=statusOf(ev);
 var rt=remainText(so);
 var isPinned = !!pinnedStores[ev.store];
+var det=detailFor(ev);
 return '<article class="card" data-evcard="'+ev.id+'">'
-+ '<div class="thumb"><img src="'+ev.img+'" alt="'+ev.imgAlt+'" loading="lazy"><span class="status '+so.cls+'">'+so.label+'</span>'
-+ '<button type="button" class="fav'+(favs[ev.id]?" on":"")+'" data-fav="'+ev.id+'" aria-label="お気に入り" aria-pressed="'+(!!favs[ev.id])+'">★</button></div>'
++ '<div class="thumb"><img src="'+ev.img+'" alt="'+ev.imgAlt+'" loading="lazy"><span class="status '+so.cls+'">'+so.label+'</span></div>'
 + '<div class="card-body">'
 + '<div class="meta-line"><span class="chip '+st.area+'">'+st.areaLabel+'</span><span class="chip cat">'+st.name+'</span>'+(isPinned?'<span class="pin-badge">📌 ピン留め中</span>':'')+'<span class="chip cat">'+ev.cat+'</span><button type="button" class="pin-btn'+(isPinned?" on":"")+'" data-pinstore="'+ev.store+'" style="margin-left:auto;padding:3px 10px;min-height:30px;font-size:.72rem">'+(isPinned?"📌 ピン中":"📌 ピン留め")+'</button></div>'
 + '<h3>'+ev.title+'</h3>'
 + '<div class="dates">'+fmtFull(ev.start)+' 〜 '+fmtFull(ev.end)+(rt?' <span class="remain">'+rt+'</span>':"")+'</div>'
 + '<div class="venue">📍 '+ev.floor+'</div>'
 + '<p class="desc">'+ev.desc+'</p>'
-+ '<p class="hl">'+ev.hl+'</p>'
++ '<div class="detail" aria-label="催事詳細"><div class="detail-row"><span class="d-label">注目商品</span><span>'+det.spot+'</span></div><div class="detail-row"><span class="d-label">時限販売</span><span>'+det.timed+'</span></div><div class="detail-row"><span class="d-label">実施時間</span><span>'+det.hours+'</span></div></div>'
 + '<div class="card-foot"><a class="btn primary" href="'+ev.url+'" target="_blank" rel="noopener">公式で確認する ↗</a>'
 + '<button type="button" class="btn ghost" data-gostore="'+ev.store+'">店舗情報</button></div>'
 + '</div></article>';
 }
 function bindCards(root){
 if(!root) return;
-var f=root.querySelectorAll("[data-fav]"); for (var i=0;i<f.length;i++){ f[i].addEventListener("click", function(){ var id=this.getAttribute("data-fav"); favs[id]=!favs[id]; render();});}
 var g=root.querySelectorAll("[data-gostore]"); for (var j=0;j<g.length;j++){ g[j].addEventListener("click", function(){ showGuide(); setTimeout(function(){ document.getElementById("stores").scrollIntoView({behavior:"smooth"}); },60); });}
 var p=root.querySelectorAll("[data-pinstore]"); for (var k=0;k<p.length;k++){ p[k].addEventListener("click", function(){ var s=this.getAttribute("data-pinstore"); pinnedStores[s]=!pinnedStores[s]; render();});}
 }
