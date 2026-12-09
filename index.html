@@ -138,6 +138,34 @@ section.block{padding:30px 0 6px}
 .g-today{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--live);z-index:2}
 .g-today::after{content:"今日";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.62rem;font-weight:900;color:var(--live);white-space:nowrap}
 .gantt-note{font-size:.78rem;color:var(--ink-3);margin-top:8px}
+/* --- Pin / Timeline / Today / Spotlight --- */
+.pin-btn{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.pin-btn.on{background:#fff3c4;border-color:#d9a400;color:#6b5200}
+@media (prefers-color-scheme: dark){.pin-btn.on{background:#3a2f0a;color:#f2c14e;border-color:#d9a400}}
+.pin-badge{font-size:.68rem;font-weight:900;background:#d9a400;color:#fff;padding:2px 7px;border-radius:999px}
+.tl-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tl-controls .seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.tl-controls .seg button{border:0;background:var(--surface);padding:8px 18px;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;min-height:40px}
+.tl-controls .seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+.tl-nav{display:flex;gap:6px;align-items:center;margin-left:auto}
+.tl-nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font-size:1.1rem;cursor:pointer}
+.tl-period{font-weight:900;font-size:1rem;min-width:170px;text-align:center}
+.gantt-large .g-track{height:34px}
+.gantt-large .g-bar{top:5px;height:24px;border-radius:12px}
+.gantt-large .g-name{font-size:.85rem}
+.gantt-large .g-row{padding:9px 0}
+.today-top{background:linear-gradient(180deg,var(--bg-soft),transparent);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.today-top h2{margin:0}
+.spot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.spot-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.spot-card h4{margin:6px 0 4px;font-size:.98rem;line-height:1.4}
+.spot-card p{margin:0;font-size:.84rem;color:var(--ink-2)}
+.spot-card .price{font-weight:900;color:var(--ink);margin-top:6px;display:block}
+.news-list{display:grid;gap:10px;margin-top:12px}
+.news-item{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;align-items:flex-start}
+.news-item .src{flex:none;font-size:.68rem;font-weight:900;padding:4px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.news-item h4{margin:0 0 2px;font-size:.95rem}
+.news-item p{margin:0;font-size:.83rem;color:var(--ink-2)}
 
 /* ---------- Calendar ---------- */
 .cals{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
@@ -275,6 +303,13 @@ footer ul{margin:6px 0;padding-left:18px}
   .tips{grid-template-columns:1fr;gap:10px;margin-top:10px}
   .tip{padding:14px;border-radius:14px}
   footer{margin-top:32px}
+  .gantt-large .g-axis{display:block;margin-left:0;height:34px}
+  .gantt-large .g-track{height:28px}
+  .gantt-large .g-bar{height:18px;top:5px}
+  .tl-nav{margin-left:0;width:100%;justify-content:space-between}
+  .tl-period{min-width:0;flex:1}
+  .today-top{padding:14px}
+  .news-item{flex-direction:column}
 }
 @media (max-width:380px){
   .hero h1{font-size:1.58rem}
@@ -350,6 +385,22 @@ footer ul{margin:6px 0;padding-left:18px}
 <main class="wrap">
 <div class="today-banner" id="todayBanner"></div>
 
+<!-- TODAY TOP: 本日開催のみ -->
+<section class="today-top" id="todayTop" aria-label="本日開催中の催事">
+<div class="sec-head"><h2>本日開催中 — 今日の催事だけを表示</h2><span class="note" id="todayNote"></span></div>
+<p style="margin:4px 0 0;font-size:.88rem;color:var(--ink-2)">トップは今日（<span id="todayLabel"></span>）に開催中の催事に絞っています。全期間の一覧は下の「催事一覧」、週間／月間タイムラインは上部の表示切替からご覧ください。📌 ピン留めした百貨店の催事が先頭に来ます。</p>
+<div class="grid" id="todayGrid"></div>
+<div class="empty hidden" id="emptyToday"><b>本日開催中の催事はありません</b>開催予定の催事は下の一覧でご確認ください。</div>
+
+<h3 class="serif" style="margin:22px 0 0;font-size:1.15rem">今日の注目商品・フード</h3>
+<p style="margin:4px 0 0;font-size:.84rem;color:var(--ink-2)">現在開催中の催事から、公式Instagram／Threadsなどでも紹介されている注目アイテムを紐づけて掲載しています。価格は税込・公式発表時点のものです。</p>
+<div class="spot-grid" id="spotGrid"></div>
+
+<h3 class="serif" style="margin:22px 0 0;font-size:1.15rem">SNSニュース — 催事に紐づく最新トピック</h3>
+<p style="margin:4px 0 0;font-size:.82rem;color:var(--ink-3)">収集スケジュール：毎日 9:00 / 15:00 に公式SNSを確認して更新する想定のスナップショットです（このページは2026年12月9日時点）。各トピックは対象催事カードへリンクしています。</p>
+<div class="news-list" id="newsList"></div>
+</section>
+
 <!-- LIST VIEW -->
 <div id="viewList">
 <section class="block">
@@ -362,9 +413,17 @@ footer ul{margin:6px 0;padding-left:18px}
 <!-- GANTT VIEW -->
 <div id="viewGantt" class="hidden">
 <section class="block">
-<div class="sec-head"><h2>タイムライン</h2><span class="note">2026年12月1日〜2027年1月31日の会期を帯で表示。赤い線が今日です。</span></div>
-<div class="gantt-wrap"><div class="gantt" id="gantt"></div></div>
-<p class="gantt-note">※ 2月14日まで続く「アムール・デュ・ショコラ 2027」は帯が右端で切れています。正確な終了日はカードでご確認ください。</p>
+<div class="sec-head"><h2>タイムライン</h2><span class="note">週間は7日間を大きく、月間は1ヶ月を一覧で表示します。赤い線が今日です。📌ピン留め店舗が上位です。</span></div>
+<div class="tl-controls">
+<div class="seg" role="group" aria-label="タイムライン期間">
+<button type="button" id="tlWeekBtn" aria-pressed="true">週間</button>
+<button type="button" id="tlMonthBtn" aria-pressed="false">月間</button>
+</div>
+<span style="font-size:.82rem;color:var(--ink-2)" id="tlHint">1週間ずつ大きく表示 — 見切れにくい表示です</span>
+<div class="tl-nav"><button type="button" id="tlPrev" aria-label="前へ">‹</button><span class="tl-period" id="tlPeriod"></span><button type="button" id="tlNext" aria-label="次へ">›</button><button type="button" id="tlTodayBtn" style="width:auto;border-radius:999px;padding:0 14px;font-size:.82rem;font-weight:800">今日へ</button></div>
+</div>
+<div class="gantt-wrap"><div class="gantt gantt-large" id="gantt"></div></div>
+<p class="gantt-note">※ 表示期間外にまたがる催事は帯が端で切れます。正確な会期はカードでご確認ください。</p>
 <div class="grid" id="ganttCards"></div>
 </section>
 </div>
@@ -400,7 +459,7 @@ footer ul{margin:6px 0;padding-left:18px}
 <footer>
 <div class="wrap">
 <h2>情報について</h2>
-<p>掲載内容は2026年12月9日時点で各百貨店の公式サイト・公式発表で確認できた食関連の催事です。会期・会場・閉場時間は変更になる場合があります。お出かけ前に必ず各店舗の公式ページで最新情報をご確認ください。このページは静的ページのため、次回更新時に新しい催事へ差し替えます。</p>
+<p>掲載内容は2026年12月9日時点で各百貨店の公式サイト・公式発表で確認できた食関連の催事です。会期・会場・閉場時間は変更になる場合があります。お出かけ前に必ず各店舗の公式ページで最新情報をご確認ください。SNS注目商品・ニュースは現在開催中の催事を対象に、公式Instagram／Threads等の紹介をもとに紐づけたスナップショットです。定期収集（9:00／15:00）は運用側のジョブで実施し、新しい情報がある場合にこのページへ反映します。</p>
 <h2 style="margin-top:16px">主な情報源（公式）</h2>
 <ul>
 <li><a href="https://www.hankyu-dept.co.jp/honten/event/index.html" target="_blank" rel="noopener">阪急うめだ本店 催しスケジュール</a></li>
@@ -546,8 +605,25 @@ hl:"<b>予約締切：</b>オードブル 12月16日（水）／年末年始ご�
 url:"https://abenoharukas.d-kintetsu.co.jp/"}
 ];
 
-var state = { area:"all", store:"all", status:"all", cat:"all", q:"", view:"list", calDay:null};
+var SPOTLIGHT = [
+{eventId:"hk-burrata", product:"十勝ブッラータ「絹のミルク」", store:"hankyu", price:"100g 980円 ／ プレーン 1,500円", desc:"北海道十勝のミルクから作るフレッシュチーズ。名シェフ考案レシピの試食もあり、SNSでも「とろける食感」が話題。", tag:"Instagramでも紹介"},
+{eventId:"hs-icecream", product:"#ICECREAM CHRISTMAS 限定フレーバー", store:"hanshin", price:"フレーバーにより異なる", desc:"チーズオリーブオイル、味噌キャラメルなど個性派が揃う冬アイスの祭典。温かいスープとの組み合わせも注目。", tag:"Threadsで拡散中"},
+{eventId:"dm-gochisou", product:"藁焼きかつおたたき（高知・魚家さん）", store:"daimaru", price:"100g 税込1,350円", desc:"大丸梅田「海と大地のごちそう」の目玉。藁焼きの香ばしさが食卓を華やかにする一品。", tag:"本日開催中"},
+{eventId:"dm-cheese", product:"NEW YORK PERFECT CHEESE（12個入）", store:"daimaru", price:"税込1,944円", desc:"チーズのプロ3人が監修した専門店が2週間限定で登場。手土産需要でSNSでも保存数が伸びている。", tag:"Instagramでも紹介"},
+{eventId:"tk-snows", product:"SNOWS 冬季限定スイーツ（関西限定3品含む）", store:"takashimaya", price:"商品により異なる", desc:"北海道発・冬季限定ブランドが関西初上陸。高島屋大阪店でしか買えない限定品を含む全9商品。", tag:"関西限定"},
+{eventId:"kt-shikoku", product:"宇和島じゃこ天 ＆ 広島かきめし かきフライ", store:"kintetsu", price:"じゃこ天5枚 1,242円 ／ かきめし 1,944円", desc:"四国・瀬戸内味めぐりの注目12品のうち8品が実演販売。出来たての香りが会場の目玉。", tag:"実演販売あり"}
+];
+var NEWS = [
+{src:"Instagram", eventId:"hk-burrata", title:"阪急うめだ本店 — ブッラータ試食レシピが紹介", body:"FRESH CHEESE STUDIOの新商品「絹のミルク」を使ったアレンジが公式アカウントで紹介。催事「絹のミルクあふれるブッラータの世界」に紐づきます。"},
+{src:"Threads", eventId:"hs-matcha", title:"阪神・食祭テラス — 抹茶クリスマス予告が話題", body:"12/16開始「抹茶クリスマス2026」は約130種が集結予定。プレゼンター抹茶きな子さんの投稿が拡散中。今日開催中の #ICECREAM CHRISTMAS とあわせてチェック。"},
+{src:"Instagram", eventId:"tk-france", title:"高島屋大阪店 — フランスフェアのイートイン", body:"老舗〈ラペルーズ〉レシピ再現のイートインやクロワッサン実演が写真映えで注目。会期は12/14まで。"},
+{src:"Threads", eventId:"kt-shikoku", title:"近鉄本店 — 四国・瀬戸内味めぐり実演販売", body:"じゃこ天・かきめしの実演の様子が投稿で共有され、最終日12/15・18:30閉場への注意喚起も出ています。"},
+{src:"Instagram", eventId:"dm-cheese", title:"大丸梅田 — お菓子なパレード2ブランド同時開催", body:"NEW YORK PERFECT CHEESEとジャンディーノが同会場で開催中。食べ比べ投稿が増えています。"}
+];
+
+var state = { area:"all", store:"all", status:"all", cat:"all", q:"", view:"list", calDay:null, tlMode:"week", tlOffset:0};
 var favs = {};
+var pinnedStores = {};
 
 function d(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]);}
 function fmt(dt){ return (dt.getMonth()+1)+"/"+dt.getDate();}
@@ -580,11 +656,12 @@ return "";
 function cardHTML(ev){
 var st=STORES[ev.store], so=statusOf(ev);
 var rt=remainText(so);
-return '<article class="card">'
+var isPinned = !!pinnedStores[ev.store];
+return '<article class="card" data-evcard="'+ev.id+'">'
 + '<div class="thumb"><img src="'+ev.img+'" alt="'+ev.imgAlt+'" loading="lazy"><span class="status '+so.cls+'">'+so.label+'</span>'
 + '<button type="button" class="fav'+(favs[ev.id]?" on":"")+'" data-fav="'+ev.id+'" aria-label="お気に入り" aria-pressed="'+(!!favs[ev.id])+'">★</button></div>'
 + '<div class="card-body">'
-+ '<div class="meta-line"><span class="chip '+st.area+'">'+st.areaLabel+'</span><span class="chip cat">'+st.name+'</span><span class="chip cat">'+ev.cat+'</span></div>'
++ '<div class="meta-line"><span class="chip '+st.area+'">'+st.areaLabel+'</span><span class="chip cat">'+st.name+'</span>'+(isPinned?'<span class="pin-badge">📌 ピン留め中</span>':'')+'<span class="chip cat">'+ev.cat+'</span><button type="button" class="pin-btn'+(isPinned?" on":"")+'" data-pinstore="'+ev.store+'" style="margin-left:auto;padding:3px 10px;min-height:30px;font-size:.72rem">'+(isPinned?"📌 ピン中":"📌 ピン留め")+'</button></div>'
 + '<h3>'+ev.title+'</h3>'
 + '<div class="dates">'+fmtFull(ev.start)+' 〜 '+fmtFull(ev.end)+(rt?' <span class="remain">'+rt+'</span>':"")+'</div>'
 + '<div class="venue">📍 '+ev.floor+'</div>'
@@ -595,10 +672,35 @@ return '<article class="card">'
 + '</div></article>';
 }
 function bindCards(root){
+if(!root) return;
 var f=root.querySelectorAll("[data-fav]"); for (var i=0;i<f.length;i++){ f[i].addEventListener("click", function(){ var id=this.getAttribute("data-fav"); favs[id]=!favs[id]; render();});}
 var g=root.querySelectorAll("[data-gostore]"); for (var j=0;j<g.length;j++){ g[j].addEventListener("click", function(){ document.getElementById("stores").scrollIntoView({behavior:"smooth"});});}
+var p=root.querySelectorAll("[data-pinstore]"); for (var k=0;k<p.length;k++){ p[k].addEventListener("click", function(){ var s=this.getAttribute("data-pinstore"); pinnedStores[s]=!pinnedStores[s]; render();});}
 }
-function sortedEvents(){ return EVENTS.slice().sort(function(a,b){ return d(a.start)-d(b.start) || d(a.end)-d(b.end);});}
+function sortedEvents(){ return EVENTS.slice().sort(function(a,b){ var pa=pinnedStores[a.store]?0:1, pb=pinnedStores[b.store]?0:1; if(pa!==pb) return pa-pb; return d(a.start)-d(b.start) || d(a.end)-d(b.end);});}
+function isTodayEvent(ev){ return NOW>=d(ev.start) && NOW<=d(ev.end); }
+
+function renderToday(){
+var tg=document.getElementById("todayGrid"); if(!tg) return;
+var todayAll=sortedEvents().filter(isTodayEvent);
+var todayFiltered=todayAll.filter(matches);
+document.getElementById("todayLabel").textContent=fmtObj(NOW);
+document.getElementById("todayNote").textContent="本日 "+todayAll.length+"件開催中"+(todayFiltered.length!==todayAll.length? " ／ 絞り込み後 "+todayFiltered.length+"件":"")+" ・ ピン留め店舗優先";
+tg.innerHTML=todayFiltered.map(cardHTML).join("");
+document.getElementById("emptyToday").classList.toggle("hidden", todayFiltered.length>0);
+bindCards(tg);
+// spotlight: only today's events
+var sg=document.getElementById("spotGrid");
+if(sg){
+var spots=SPOTLIGHT.filter(function(sp){ var ev=EVENTS.find(function(e){return e.id===sp.eventId;}); return ev && isTodayEvent(ev); });
+if(!spots.length) spots=SPOTLIGHT.slice(0,3);
+sg.innerHTML=spots.map(function(sp){ var ev=EVENTS.find(function(e){return e.id===sp.eventId;}); var st=STORES[sp.store]; return '<article class="spot-card"><span class="chip '+st.area+'">'+st.short+'</span> <span class="chip cat">'+sp.tag+'</span><h4>'+sp.product+'</h4><p>'+sp.desc+'</p><span class="price">'+sp.price+'</span><p style="margin-top:8px">対象催事「'+(ev?ev.title:'')+'」 ・ <a href="'+(ev?ev.url:'#')+'" target="_blank" rel="noopener">公式で確認 ↗</a></p></article>';}).join("");
+}
+// news
+var nl=document.getElementById("newsList");
+if(nl){ nl.innerHTML=NEWS.map(function(n){ var ev=EVENTS.find(function(e){return e.id===n.eventId;}); return '<article class="news-item"><span class="src">'+n.src+'</span><div><h4>'+n.title+'</h4><p>'+n.body+'</p>'+(ev?'<p style="margin-top:4px"><a href="'+ev.url+'" target="_blank" rel="noopener">催事公式ページ ↗</a> ／ '+STORES[ev.store].name+' ・ '+fmtFull(ev.start)+'〜'+fmtFull(ev.end)+'</p>':'')+'</div></article>';}).join(""); }
+renderStores();
+}
 
 function render(){
 var list=sortedEvents().filter(matches);
@@ -606,11 +708,12 @@ var list=sortedEvents().filter(matches);
 var grid=document.getElementById("cardGrid");
 grid.innerHTML=list.map(cardHTML).join("");
 document.getElementById("emptyList").classList.toggle("hidden", list.length>0);
-document.getElementById("resultNote").textContent=list.length+"件を表示中（会期が早い順）";
+document.getElementById("resultNote").textContent=list.length+"件を表示中（ピン留め店舗優先・会期順）";
 bindCards(grid);
 // gantt cards
 var gc=document.getElementById("ganttCards"); if (state.view==="gantt"){ gc.innerHTML=list.map(cardHTML).join(""); bindCards(gc); } else { gc.innerHTML=""; }
 renderGantt(list);
+renderToday();
 // calendar day cards
 renderCalCards();
 // stats
@@ -630,25 +733,55 @@ tb.innerHTML='<span class="dot"></span><b>'+fmtObj(NOW)+' — 本日開催中 '+
 + '</span>';
 }
 
-/* Gantt */
-var G_START=d("2026-12-01"), G_END=d("2027-01-31"), G_DAYS=Math.round((G_END-G_START)/86400000)+1;
+/* Gantt — weekly / monthly */
+function tlRange(){
+var base=new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+if(state.tlMode==="week"){
+var dow=base.getDay(); var mon=new Date(base); mon.setDate(base.getDate() - ((dow+6)%7) + state.tlOffset*7);
+var end=new Date(mon); end.setDate(mon.getDate()+6);
+return {start:mon, end:end, days:7, label: fmtObj(mon)+" 〜 "+fmtObj(end)};
+}else{
+var m=new Date(base.getFullYear(), base.getMonth()+state.tlOffset, 1);
+var end=new Date(m.getFullYear(), m.getMonth()+1, 0);
+var days=end.getDate();
+return {start:m, end:end, days:days, label: m.getFullYear()+"年"+(m.getMonth()+1)+"月"};
+}
+}
 function renderGantt(list){
-var g=document.getElementById("gantt");
+var g=document.getElementById("gantt"); if(!g) return;
+var r=tlRange();
+var periodEl=document.getElementById("tlPeriod"); if(periodEl) periodEl.textContent=r.label;
+var wb=document.getElementById("tlWeekBtn"), mb=document.getElementById("tlMonthBtn");
+if(wb) wb.setAttribute("aria-pressed", state.tlMode==="week"?"true":"false");
+if(mb) mb.setAttribute("aria-pressed", state.tlMode==="month"?"true":"false");
+var hint=document.getElementById("tlHint"); if(hint) hint.textContent= state.tlMode==="week" ? "1週間を大きく表示 — バーが太く見切れにくい表示です" : "1ヶ月を一覧表示 — 全体の重なりが分かります";
+var totalMs=(r.end - r.start);
+function pos(dt){ return ((dt - r.start)/86400000) / (r.days-1 || 1) * 100; }
+// For month, denominator is days-1 would stretch; use days for width calc with inclusive logic
+function leftPct(dt){ var diff=Math.round((dt - r.start)/86400000); return (diff / r.days)*100; }
+function widthPct(s,e){ var diff=Math.round((e - s)/86400000)+1; return Math.max(3, (diff / r.days)*100); }
 var axis="";
-var ticks=["2026-12-01","2026-12-09","2026-12-16","2026-12-23","2027-01-01","2027-01-10","2027-01-20","2027-01-31"];
-ticks.forEach(function(t){ var p=(Math.round((d(t)-G_START)/86400000)/ (G_DAYS-1))*100; axis+='<span style="left:'+p+'%">'+fmt(d(t))+'</span>';});
-var todayP=(Math.round((NOW-G_START)/86400000)/(G_DAYS-1))*100;
-var html='<div class="g-axis">'+axis+'</div>';
-list.forEach(function(ev){
+if(state.tlMode==="week"){
+for(var i=0;i<7;i++){ var dt=new Date(r.start); dt.setDate(r.start.getDate()+i); var p=(i/(7))*100+ (100/7/2); axis+='<span style="left:'+p+'%">'+fmt(dt)+'<br>'+["日","月","火","水","木","金","土"][dt.getDay()]+'</span>'; }
+}else{
+for(var j=0;j<r.days;j+=7){ var dt2=new Date(r.start); dt2.setDate(r.start.getDate()+j); axis+='<span style="left:'+((j/r.days)*100+2)+'%">'+fmt(dt2)+'</span>'; }
+axis+='<span style="left:98%">'+fmt(r.end)+'</span>';
+}
+var showToday = NOW>=r.start && NOW<=r.end;
+var todayLeft = showToday ? leftPct(NOW) + (100/r.days/2) : -10;
+var html='<div class="g-axis" style="height:30px">'+axis+'</div>';
+// filter to events overlapping range, but keep pinned order from list
+var inRange=list.filter(function(ev){ return d(ev.end)>=r.start && d(ev.start)<=r.end; });
+inRange.forEach(function(ev){
 var st=STORES[ev.store];
 var s=d(ev.start), e=d(ev.end);
-if (s<G_START) s=G_START; if (e>G_END) e=G_END;
-var left=(Math.round((s-G_START)/86400000)/(G_DAYS-1))*100;
-var width=Math.max(1.5,(Math.round((e-s)/86400000)/(G_DAYS-1))*100);
-html+='<div class="g-row"><div class="g-name"><b>'+ev.title+'</b><span>'+st.short+' ／ '+fmt(d(ev.start))+'〜'+fmt(d(ev.end))+'</span></div>'
-+'<div class="g-track"><div class="g-today" style="left:'+todayP+'%"></div><div class="g-bar '+st.area+'" style="left:'+left+'%;width:'+width+'%"></div></div></div>';
+var cs=s<r.start? r.start:s, ce=e>r.end? r.end:e;
+var left=leftPct(cs), width=widthPct(cs,ce);
+html+='<div class="g-row"><div class="g-name"><b>'+ev.title+(pinnedStores[ev.store]?' 📌':'')+'</b><span>'+st.short+' ／ '+fmt(d(ev.start))+'〜'+fmt(d(ev.end))+'</span></div>'
++'<div class="g-track">'+(showToday?'<div class="g-today" style="left:'+todayLeft+'%"></div>':'')+'<div class="g-bar '+st.area+'" style="left:'+left+'%;width:'+width+'%" title="'+ev.title+'"></div></div></div>';
 });
-if (!list.length) html+='<p style="color:var(--ink-2);font-size:.88rem">条件に合う催事がありません。</p>';
+if (!inRange.length) html+='<p style="color:var(--ink-2);font-size:.9rem;padding:12px 0">この期間に重なる催事がありません。前／次ボタンで期間を移動してください。</p>';
+else html+='<p style="font-size:.78rem;color:var(--ink-3);margin:8px 0 0">この期間： '+inRange.length+'件を表示（全'+list.length+'件中）</p>';
 g.innerHTML=html;
 }
 
@@ -694,18 +827,22 @@ bindCards(box);
 
 /* Stores guide */
 function renderStores(){
-var wrap=document.getElementById("storeGuide");
-wrap.innerHTML=Object.keys(STORES).map(function(key){
+var wrap=document.getElementById("storeGuide"); if(!wrap) return;
+var keys=Object.keys(STORES).slice().sort(function(a,b){ var pa=pinnedStores[a]?0:1, pb=pinnedStores[b]?0:1; return pa-pb; });
+wrap.innerHTML=keys.map(function(key){
 var s=STORES[key];
 var cnt=EVENTS.filter(function(e){ return e.store===key;}).length;
-return '<article class="store"><span class="chip '+s.area+'">'+s.areaLabel+'エリア</span>'
-+ '<h3 style="margin-top:8px">'+s.name+'</h3><div class="station">🚉 '+s.station+'</div>'
+var pinned=!!pinnedStores[key];
+return '<article class="store" style="'+(pinned?'border-color:#d9a400;box-shadow:0 0 0 1px #d9a400 inset':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="chip '+s.area+'">'+s.areaLabel+'エリア</span><button type="button" class="pin-btn'+(pinned?" on":"")+'" data-pinstore2="'+key+'">'+(pinned?"📌 ピン留め中":"📌 ピン留め")+'</button></div>'
++ '<h3 style="margin-top:8px">'+s.name+(pinned?' <span class="pin-badge">上位表示中</span>':'')+'</h3><div class="station">🚉 '+s.station+'</div>'
 + '<p>'+s.note+'</p><dl><dt>住所</dt><dd>'+s.address+'</dd><dt>営業時間</dt><dd>'+s.hours+'</dd><dt>催事会場</dt><dd>'+s.floor+'</dd></dl>'
 + '<div class="evcount">掲載催事 '+cnt+'件</div>'
 + '<div class="card-foot"><button type="button" class="btn ghost" data-storefilter="'+key+'">この店舗で絞り込む</button></div></article>';
 }).join("");
 var b=wrap.querySelectorAll("[data-storefilter]");
 for (var i=0;i<b.length;i++){ b[i].addEventListener("click", function(){ setStore(this.getAttribute("data-storefilter")); var c=document.getElementById("controls"); if(c && window.innerWidth<=760){ c.classList.add("is-open"); var ftb=document.getElementById("filterToggle"); if(ftb) ftb.setAttribute("aria-expanded","true"); } document.getElementById("controls").scrollIntoView({behavior:"smooth"});});}
+var pb=wrap.querySelectorAll("[data-pinstore2]");
+for (var j=0;j<pb.length;j++){ pb[j].addEventListener("click", function(){ var s=this.getAttribute("data-pinstore2"); pinnedStores[s]=!pinnedStores[s]; render(); });}
 }
 
 /* Controls wiring */
@@ -757,6 +894,13 @@ els=document.querySelectorAll("[data-view]"); for(i=0;i<els.length;i++) els[i].a
 els=document.querySelectorAll("[data-area-jump]"); for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){ setArea(this.getAttribute("data-area-jump")); setView("list"); document.getElementById("controls").scrollIntoView({behavior:"smooth"});});
 sel.addEventListener("change", function(){ state.cat=this.value; render();});
 document.getElementById("searchInput").addEventListener("input", function(){ state.q=this.value.trim(); render();});
+// timeline controls
+var tw=document.getElementById("tlWeekBtn"), tm=document.getElementById("tlMonthBtn"), tp=document.getElementById("tlPrev"), tn=document.getElementById("tlNext"), tt=document.getElementById("tlTodayBtn");
+if(tw) tw.addEventListener("click", function(){ state.tlMode="week"; state.tlOffset=0; render();});
+if(tm) tm.addEventListener("click", function(){ state.tlMode="month"; state.tlOffset=0; render();});
+if(tp) tp.addEventListener("click", function(){ state.tlOffset--; render();});
+if(tn) tn.addEventListener("click", function(){ state.tlOffset++; render();});
+if(tt) tt.addEventListener("click", function(){ state.tlOffset=0; render();});
 var ft=document.getElementById("filterToggle"), ctr=document.getElementById("controls");
 if(ft && ctr){ ft.addEventListener("click", function(){ var open=ctr.classList.toggle("is-open"); ft.setAttribute("aria-expanded", open?"true":"false"); }); }
 function syncFtLabel(){ var el=document.getElementById("ftLabel"); if(!el) return; var n=document.getElementById("resultNote"); el.textContent = n && n.textContent ? n.textContent : "絞り込み・検索"; }
