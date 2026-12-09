@@ -431,7 +431,7 @@ footer ul{margin:6px 0;padding-left:18px}
 <!-- TODAY: ファーストビュー — 今日の催事が最初 -->
 <section class="today-top" id="todayTop" aria-label="本日開催中の催事" style="margin-top:14px">
 <div class="news-kicker" style="margin-bottom:4px"><span class="live-dot" aria-hidden="true"></span><h2 style="font-family:'Shippori Mincho',serif;font-size:1.55rem;margin:0;line-height:1.2">今日の催事</h2><span class="note" id="todayNote"></span></div>
-<p style="margin:4px 0 0;font-size:.9rem;color:var(--ink-2)"><span id="todayLabel"></span>に開催中の催事だけを、最初に表示しています。各催事の詳細で <b>注目商品・時限販売・イベント実施時間</b> が分かります。並び順は <b>📌 ピン留め</b> だけ — ピン留めした百貨店の催事が先頭に来ます。</p>
+<p style="margin:4px 0 0;font-size:.9rem;color:var(--ink-2)"><span id="todayLabel"></span>に開催中の催事だけを、最初に表示しています。各催事の詳細で <b>注目商品・時限販売・イベント実施時間</b> が分かります。並び順は <b>📌 ピン留め</b> だけ — ピン留めした百貨店の催事が先頭に来ます。<b>ピン留めはこの端末に保存されるので、ページを更新（再読み込み）しても、次に開いたときも残ります。</b></p>
 <div class="grid" id="todayGrid"></div>
 <div class="empty hidden" id="emptyToday"><b>本日開催中の催事はありません</b>開催予定の催事は下の一覧でご確認ください。</div>
 </section>
@@ -506,7 +506,7 @@ footer ul{margin:6px 0;padding-left:18px}
 <ol class="guide-steps">
 <li><span><b class="num">1</b></span><span><b>開いたら、まず「今日の催事」。</b> ページの一番最初に、今日開催中の催事だけが並びます。それ以外は見なくて大丈夫です。</span></li>
 <li><span><b class="num">2</b></span><span><b>詳細はカードの中で完結。</b> 各カードの「注目商品」「時限販売」「実施時間」の3行で、目当ての商品、時間限定の販売・試食・実演、イベントの実施時間と閉場時間が分かります。</span></li>
-<li><span><b class="num">3</b></span><span><b>並び順は 📌 ピン留めだけ。</b> よく行く百貨店のカードや店舗ガイドで「📌 ピン留め」を押すと、その百貨店の催事が今日の催事でも一覧でも先頭に来ます。もう一度押すと解除。お気に入り（★）は廃止して、ピン留めに統一しました。</span></li>
+<li><span><b class="num">3</b></span><span><b>並び順は 📌 ピン留めだけ。</b> よく行く百貨店のカードや店舗ガイドで「📌 ピン留め」を押すと、その百貨店の催事が今日の催事でも一覧でも先頭に来ます。もう一度押すと解除。<b>ピン留めはこの端末に保存されるので、ページを更新しても、アプリの内容が新しくなっても消えません。</b>別の端末やブラウザのデータを消した場合は、もう一度ピン留めしてください。お気に入り（★）は廃止して、ピン留めに統一しました。</span></li>
 <li><span><b class="num">4</b></span><span><b>絞り込み・表示切替は必要なときだけ。</b> エリア・店舗・検索で絞ったり、タイムライン（週間／月間）・カレンダーに切り替えられます。普段は触らなくてOKです。</span></li>
 </ol>
 <div class="guide-grid">
@@ -736,7 +736,36 @@ var clean=ev.hl.replace(/<[^>]+>/g,"");
 return {spot:clean, timed:"会期中のみの限定開催（詳細は公式で確認）", hours:STORES[ev.store].hours+"（"+ev.floor+"）"};
 }
 var state = { area:"all", store:"all", status:"all", cat:"all", q:"", view:"list", calDay:null, tlMode:"week", tlOffset:0};
+var PIN_KEY = "osaka-dept-pins-v1";
 var pinnedStores = {};
+function loadPins(){
+  try{
+    var raw = localStorage.getItem(PIN_KEY);
+    if(raw){
+      var arr = JSON.parse(raw);
+      if(arr && arr.length){ for(var i=0;i<arr.length;i++){ if(STORES[arr[i]]) pinnedStores[arr[i]]=true; } return; }
+    }
+  }catch(e){}
+  try{
+    var m = (location.hash||"").match(/pins=([a-z,]+)/i);
+    if(m){ var parts=m[1].split(","); for(var j=0;j<parts.length;j++){ if(STORES[parts[j]]) pinnedStores[parts[j]]=true; } }
+  }catch(e){}
+}
+function savePins(){
+  var keys=[]; for(var k in pinnedStores){ if(pinnedStores[k] && STORES[k]) keys.push(k); }
+  try{ localStorage.setItem(PIN_KEY, JSON.stringify(keys)); }catch(e){}
+  try{
+    if(window.history && history.replaceState){
+      history.replaceState(null,"", keys.length ? ("#pins="+keys.join(",")) : (location.pathname+location.search));
+    }
+  }catch(e){}
+}
+function togglePin(s){
+  if(pinnedStores[s]){ delete pinnedStores[s]; } else { pinnedStores[s]=true; }
+  savePins();
+  render();
+}
+loadPins();
 
 function d(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]);}
 function fmt(dt){ return (dt.getMonth()+1)+"/"+dt.getDate();}
@@ -786,7 +815,7 @@ return '<article class="card" data-evcard="'+ev.id+'">'
 function bindCards(root){
 if(!root) return;
 var g=root.querySelectorAll("[data-gostore]"); for (var j=0;j<g.length;j++){ g[j].addEventListener("click", function(){ showGuide(); setTimeout(function(){ document.getElementById("stores").scrollIntoView({behavior:"smooth"}); },60); });}
-var p=root.querySelectorAll("[data-pinstore]"); for (var k=0;k<p.length;k++){ p[k].addEventListener("click", function(){ var s=this.getAttribute("data-pinstore"); pinnedStores[s]=!pinnedStores[s]; render();});}
+var p=root.querySelectorAll("[data-pinstore]"); for (var k=0;k<p.length;k++){ p[k].addEventListener("click", function(){ togglePin(this.getAttribute("data-pinstore")); });}
 }
 function sortedEvents(){ return EVENTS.slice().sort(function(a,b){ var pa=pinnedStores[a.store]?0:1, pb=pinnedStores[b.store]?0:1; if(pa!==pb) return pa-pb; return d(a.start)-d(b.start) || d(a.end)-d(b.end);});}
 function isTodayEvent(ev){ return NOW>=d(ev.start) && NOW<=d(ev.end); }
@@ -964,7 +993,7 @@ return '<article class="store" style="'+(pinned?'border-color:#d9a400;box-shadow
 var b=wrap.querySelectorAll("[data-storefilter]");
 for (var i=0;i<b.length;i++){ b[i].addEventListener("click", function(){ showHome(); setStore(this.getAttribute("data-storefilter")); var c=document.getElementById("controls"); if(c && window.innerWidth<=760){ c.classList.add("is-open"); var ftb=document.getElementById("filterToggle"); if(ftb) ftb.setAttribute("aria-expanded","true"); } setTimeout(function(){ document.getElementById("controls").scrollIntoView({behavior:"smooth"}); },60); });}
 var pb=wrap.querySelectorAll("[data-pinstore2]");
-for (var j=0;j<pb.length;j++){ pb[j].addEventListener("click", function(){ var s=this.getAttribute("data-pinstore2"); pinnedStores[s]=!pinnedStores[s]; render(); });}
+for (var j=0;j<pb.length;j++){ pb[j].addEventListener("click", function(){ togglePin(this.getAttribute("data-pinstore2")); });}
 }
 
 /* Controls wiring */
